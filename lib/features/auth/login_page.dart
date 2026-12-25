@@ -12,14 +12,16 @@ class LoginPage extends ConsumerStatefulWidget {
 }
 
 class _LoginPageState extends ConsumerState<LoginPage> {
-  final _key = TextEditingController();
+  final _email = TextEditingController();
+  final _password = TextEditingController();
   bool _busy = false;
   bool _hidden = true;
   String? _error;
 
   @override
   void dispose() {
-    _key.dispose();
+    _email.dispose();
+    _password.dispose();
     super.dispose();
   }
 
@@ -29,7 +31,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
       _error = null;
     });
     try {
-      await ref.read(authControllerProvider.notifier).signIn(_key.text);
+      await ref.read(authControllerProvider.notifier).signIn(email: _email.text, password: _password.text);
     } catch (e) {
       if (mounted) setState(() => _error = '$e');
     } finally {
@@ -48,44 +50,61 @@ class _LoginPageState extends ConsumerState<LoginPage> {
             margin: const EdgeInsets.all(24),
             child: Padding(
               padding: const EdgeInsets.all(32),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Icon(Icons.admin_panel_settings_outlined, size: 48, color: t.colorScheme.primary),
-                  const SizedBox(height: 12),
-                  Text('Khmer Culture Admin', style: t.textTheme.headlineSmall, textAlign: TextAlign.center),
-                  const SizedBox(height: 4),
-                  Text(AppConfig.apiBaseUrl,
-                      style: t.textTheme.bodySmall?.copyWith(color: t.colorScheme.onSurfaceVariant),
-                      textAlign: TextAlign.center),
-                  const SizedBox(height: 24),
-                  TextField(
-                    controller: _key,
-                    obscureText: _hidden,
-                    autofocus: true,
-                    enabled: !_busy,
-                    onSubmitted: (_) => _submit(),
-                    decoration: InputDecoration(
-                      labelText: 'Admin key',
-                      border: const OutlineInputBorder(),
-                      errorText: _error,
-                      errorMaxLines: 3,
-                      suffixIcon: IconButton(
-                        tooltip: _hidden ? 'Show key' : 'Hide key',
-                        icon: Icon(_hidden ? Icons.visibility : Icons.visibility_off),
-                        onPressed: () => setState(() => _hidden = !_hidden),
+              child: AutofillGroup(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Icon(Icons.admin_panel_settings_outlined, size: 48, color: t.colorScheme.primary),
+                    const SizedBox(height: 12),
+                    Text('Khmer Culture Admin', style: t.textTheme.headlineSmall, textAlign: TextAlign.center),
+                    const SizedBox(height: 4),
+                    Text(AppConfig.apiBaseUrl,
+                        style: t.textTheme.bodySmall?.copyWith(color: t.colorScheme.onSurfaceVariant),
+                        textAlign: TextAlign.center),
+                    const SizedBox(height: 24),
+                    TextField(
+                      controller: _email,
+                      autofocus: true,
+                      enabled: !_busy,
+                      keyboardType: TextInputType.emailAddress,
+                      autofillHints: const [AutofillHints.email, AutofillHints.username],
+                      textInputAction: TextInputAction.next,
+                      decoration: const InputDecoration(
+                        labelText: 'Email',
+                        prefixIcon: Icon(Icons.mail_outline),
+                        border: OutlineInputBorder(),
                       ),
                     ),
-                  ),
-                  const SizedBox(height: 16),
-                  FilledButton(
-                    onPressed: _busy ? null : _submit,
-                    child: _busy
-                        ? const SizedBox.square(dimension: 20, child: CircularProgressIndicator(strokeWidth: 2))
-                        : const Text('Sign in'),
-                  ),
-                ],
+                    const SizedBox(height: 16),
+                    TextField(
+                      controller: _password,
+                      obscureText: _hidden,
+                      enabled: !_busy,
+                      autofillHints: const [AutofillHints.password],
+                      onSubmitted: (_) => _submit(),
+                      decoration: InputDecoration(
+                        labelText: 'Password',
+                        prefixIcon: const Icon(Icons.lock_outline),
+                        border: const OutlineInputBorder(),
+                        errorText: _error,
+                        errorMaxLines: 3,
+                        suffixIcon: IconButton(
+                          tooltip: _hidden ? 'Show password' : 'Hide password',
+                          icon: Icon(_hidden ? Icons.visibility : Icons.visibility_off),
+                          onPressed: () => setState(() => _hidden = !_hidden),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    FilledButton(
+                      onPressed: _busy ? null : _submit,
+                      child: _busy
+                          ? const SizedBox.square(dimension: 20, child: CircularProgressIndicator(strokeWidth: 2))
+                          : const Text('Sign in'),
+                    ),
+                  ],
+                ),
               ),
             ),
           ),

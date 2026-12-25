@@ -5,8 +5,9 @@ Khmer Culture app and website show.
 
 ## Features
 
-- **Sign in** with the admin key. The key is checked against the API and kept in memory only, so
-  reloading the page signs you out.
+- **Sign in** with your admin email and password. The API returns a session token that expires
+  after 12 hours. The token is kept in memory only, so reloading the page signs you out, and
+  signing out ends the session on the API too.
 - **Dashboard**: total items and records, with a breakdown by category.
 - **Items**: the cultural items shown in the app and website. Search, filter by category, create,
   edit and delete. The editor fills in the right details template for each category, and shows
@@ -17,7 +18,7 @@ Khmer Culture app and website show.
 
 - Flutter 3.38 or later
 - The Khmer Culture API ([khmer-culture_api](https://github.com/EanglyEn/khmer-culture_api))
-  running with an admin key (`ADMIN_API_KEY`)
+  running with an admin account (`ADMIN_EMAIL` and `ADMIN_PASSWORD` create the first one)
 
 ## Run locally
 
@@ -34,8 +35,9 @@ The dashboard calls `http://localhost:8080` by default. To use another API addre
 flutter run -d chrome --dart-define=API_BASE_URL=https://your-api.example.com
 ```
 
-Sign in with the API's admin key. When running the API locally, it is in
-`admin.local.properties` in the API folder.
+Sign in with your admin email and password. When running the API locally, the first account is
+in `admin.local.properties` in the API folder (`app.admin.email` and `app.admin.password`). After
+5 wrong passwords, that email is blocked for 15 minutes.
 
 ## Build for the web
 

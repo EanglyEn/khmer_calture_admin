@@ -5,28 +5,30 @@ import '../features/auth/auth_controller.dart';
 import 'api_exception.dart';
 import 'config.dart';
 
-const adminKeyHeader = 'X-Admin-Key';
-
-Dio createDio({required String baseUrl, String? adminKey}) => Dio(
+Dio createDio({required String baseUrl, String? token}) => Dio(
       BaseOptions(
         baseUrl: baseUrl,
         connectTimeout: const Duration(seconds: 5),
         receiveTimeout: const Duration(seconds: 10),
-        headers: {adminKeyHeader: ?adminKey},
+        headers: {if (token != null) 'Authorization': 'Bearer $token'},
       ),
     );
 
 final apiClientProvider = Provider<ApiClient>((ref) {
-  final key = ref.watch(authControllerProvider).adminKey;
-  final client = ApiClient(createDio(baseUrl: AppConfig.apiBaseUrl, adminKey: key));
+  final token = ref.watch(authControllerProvider.select((s) => s.token));
+  final client = ApiClient(
+    createDio(baseUrl: AppConfig.apiBaseUrl, token: token),
+    onUnauthorized: () => ref.read(authControllerProvider.notifier).sessionExpired(),
+  );
   ref.onDispose(client.close);
   return client;
 });
 
 class ApiClient {
-  ApiClient(this._dio);
+  ApiClient(this._dio, {this.onUnauthorized});
 
   final Dio _dio;
+  final void Function()? onUnauthorized;
 
   Future<T> get<T>(String path, {Map<String, dynamic>? query}) =>
       _send(() => _dio.get<T>(path, queryParameters: query));
@@ -43,7 +45,9 @@ class ApiClient {
     try {
       return (await request()).data as T;
     } catch (e) {
-      throw ApiException.from(e);
+      final error = ApiException.from(e);
+      if (error.isUnauthorized) onUnauthorized?.call();
+      throw error;
     }
   }
 }

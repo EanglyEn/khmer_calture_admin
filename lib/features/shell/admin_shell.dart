@@ -56,7 +56,7 @@ class _AdminShellState extends ConsumerState<AdminShell> {
               child: Padding(
                 padding: const EdgeInsets.only(bottom: 16),
                 child: IconButton(
-                  tooltip: 'Sign out',
+                  tooltip: 'Sign out ${ref.watch(authControllerProvider).email ?? ''}'.trim(),
                   icon: const Icon(Icons.logout),
                   onPressed: () => ref.read(authControllerProvider.notifier).signOut(),
                 ),
